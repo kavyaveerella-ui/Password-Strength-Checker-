@@ -1,0 +1,244 @@
+{% extends "base.html" %}
+
+{% block title %}Secure Vault Dashboard{% endblock %}
+
+{% block content %}
+<!-- Analytics Summary Grid -->
+<div class="stats-grid">
+    <div class="stat-card stat-total">
+        <div class="stat-label">Total Accounts</div>
+        <div class="stat-number">{{ stats.total }}</div>
+    </div>
+    <div class="stat-card stat-weak">
+        <div class="stat-label">Weak Credentials</div>
+        <div class="stat-number">{{ stats.weak }}</div>
+    </div>
+    <div class="stat-card stat-strong">
+        <div class="stat-label">Strong / Secure</div>
+        <div class="stat-number">{{ stats.strong + stats.very_strong }}</div>
+    </div>
+    <div class="stat-card stat-compromised">
+        <div class="stat-label">Breached Alerts</div>
+        <div class="stat-number" style="color: {% if stats.compromised > 0 %}var(--accent-red){% else %}var(--text-primary){% endif %};">
+            {{ stats.compromised }}
+        </div>
+    </div>
+</div>
+
+<!-- Vault Header -->
+<div class="vault-header">
+    <h2>🔑 Your Saved Credentials</h2>
+    <button class="btn btn-primary" onclick="openModal('add-credential-modal')">
+        <span>+</span> Add Credential
+    </button>
+</div>
+
+<!-- Credentials list -->
+<div class="credentials-list">
+    {% if credentials %}
+        {% for cred in credentials %}
+            <div class="cred-card">
+                <div class="cred-info">
+                    <span class="cred-title">{{ cred.title }}</span>
+                    <div class="cred-meta">
+                        <span>👤 {{ cred.username }}</span>
+                        {% if cred.url %}
+                            <span class="cred-url">🌐 <a href="{{ cred.url }}" target="_blank" rel="noopener noreferrer">{{ cred.url }}</a></span>
+                        {% endif %}
+                    </div>
+                    <div class="cred-indicator-badges">
+                        {% if cred.strength_score == 0 or cred.strength_score == 1 %}
+                            <span class="badge badge-weak">Weak</span>
+                        {% elif cred.strength_score == 2 %}
+                            <span class="badge badge-fair">Fair</span>
+                        {% elif cred.strength_score == 3 %}
+                            <span class="badge badge-strong">Strong</span>
+                        {% else %}
+                            <span class="badge badge-very-strong">Very Strong</span>
+                        {% endif %}
+                        
+                        {% if cred.is_compromised %}
+                            <span class="badge badge-compromised">🚨 Leaked in Breach</span>
+                        {% endif %}
+                    </div>
+                </div>
+                
+                <div class="cred-controls">
+                    <!-- Inline masked input showing value as placeholder -->
+                    <div class="input-container" style="max-width: 150px; margin-right: 0.5rem;">
+                        <input type="password" id="cred-pwd-{{ cred.id }}" class="form-input" value="********" readonly style="font-family: 'JetBrains Mono', monospace; font-size: 0.85rem; padding: 0.4rem 0.6rem; background: rgba(0,0,0,0.2); pointer-events: none;">
+                    </div>
+                    
+                    <!-- Reveal Button -->
+                    <button class="action-icon-btn" onclick="revealStoredPassword({{ cred.id }}, 'cred-pwd-{{ cred.id }}', this)" title="Reveal Password">
+                        <span>👁️</span>
+                    </button>
+                    
+                    <!-- Copy Button -->
+                    <div style="position: relative;">
+                        <span class="tooltip" id="tooltip-copy-{{ cred.id }}">Copied!</span>
+                        <button class="action-icon-btn" onclick="copyVaultPassword({{ cred.id }}, 'cred-pwd-{{ cred.id }}', 'tooltip-copy-{{ cred.id }}')" title="Copy Password">
+                            <span>📋</span>
+                        </button>
+                    </div>
+                    
+                    <!-- Edit Button -->
+                    <button class="action-icon-btn" onclick="openEditModal({{ cred.id }}, '{{ cred.title|escape }}', '{{ cred.url|escape if cred.url else '' }}', '{{ cred.username|escape }}')" title="Edit Entry">
+                        <span>✏️</span>
+                    </button>
+                    
+                    <!-- Delete Form Button -->
+                    <form action="{{ url_for('dashboard.delete_credential', cred_id=cred.id) }}" method="POST" onsubmit="return confirm('Are you sure you want to permanently delete this credential?');" style="margin: 0;">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <button type="submit" class="action-icon-btn" style="color: var(--accent-red); border-color: rgba(255, 61, 0, 0.1);" title="Delete Entry">
+                            <span>🗑️</span>
+                        </button>
+                    </form>
+                </div>
+            </div>
+        {% endfor %}
+    {% else %}
+        <div class="empty-vault card">
+            <div class="empty-vault-icon">📭</div>
+            <h3>Your vault is empty</h3>
+            <p style="color: var(--text-muted); margin-top: 0.5rem;">Securely store credentials for accounts, sites, and servers. Click "Add Credential" to begin.</p>
+        </div>
+    {% endif %}
+</div>
+
+<!-- Modal: Add Credential -->
+<div class="modal" id="add-credential-modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3 style="font-size: 1.25rem;">📝 Add Credential</h3>
+            <button class="modal-close" onclick="closeModal('add-credential-modal')">&times;</button>
+        </div>
+        <form method="POST" action="{{ url_for('dashboard.add_credential') }}">
+            {{ form.hidden_tag() }}
+            
+            <div class="form-group">
+                {{ form.title.label(class="form-label") }}
+                {{ form.title(class="form-input", placeholder="e.g. GitHub, Google Account") }}
+            </div>
+            
+            <div class="form-group">
+                {{ form.url.label(class="form-label") }}
+                {{ form.url(class="form-input", placeholder="e.g. https://github.com") }}
+            </div>
+            
+            <div class="form-group">
+                {{ form.username.label(class="form-label") }}
+                {{ form.username(class="form-input", placeholder="Username or email address") }}
+            </div>
+            
+            <div class="form-group">
+                {{ form.password.label(class="form-label") }}
+                <div class="input-container">
+                    {{ form.password(class="form-input", id="add-pwd-field", placeholder="Account password") }}
+                    <button type="button" class="input-icon-btn toggle-password-btn" data-target="add-pwd-field" title="Toggle visibility">
+                        <span>👁️</span>
+                    </button>
+                </div>
+            </div>
+            
+            <div style="margin-top: 2rem; display: flex; gap: 1rem; justify-content: flex-end;">
+                <button type="button" class="btn btn-secondary" onclick="closeModal('add-credential-modal')">Cancel</button>
+                {{ form.submit(class="btn btn-primary") }}
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Modal: Edit Credential -->
+<div class="modal" id="edit-credential-modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3 style="font-size: 1.25rem;">✏️ Edit Credential</h3>
+            <button class="modal-close" onclick="closeModal('edit-credential-modal')">&times;</button>
+        </div>
+        <form id="edit-form" method="POST" action="">
+            {{ form.hidden_tag() }}
+            
+            <div class="form-group">
+                {{ form.title.label(class="form-label") }}
+                {{ form.title(class="form-input", id="edit-title", placeholder="e.g. GitHub, Google Account") }}
+            </div>
+            
+            <div class="form-group">
+                {{ form.url.label(class="form-label") }}
+                {{ form.url(class="form-input", id="edit-url", placeholder="e.g. https://github.com") }}
+            </div>
+            
+            <div class="form-group">
+                {{ form.username.label(class="form-label") }}
+                {{ form.username(class="form-input", id="edit-username", placeholder="Username or email address") }}
+            </div>
+            
+            <div class="form-group">
+                {{ form.password.label(class="form-label") }}
+                <div class="input-container">
+                    {{ form.password(class="form-input", id="edit-pwd-field", placeholder="Enter new or existing password") }}
+                    <button type="button" class="input-icon-btn toggle-password-btn" data-target="edit-pwd-field" title="Toggle visibility">
+                        <span>👁️</span>
+                    </button>
+                </div>
+            </div>
+            
+            <div style="margin-top: 2rem; display: flex; gap: 1rem; justify-content: flex-end;">
+                <button type="button" class="btn btn-secondary" onclick="closeModal('edit-credential-modal')">Cancel</button>
+                <button type="submit" class="btn btn-primary">Save Changes</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    // Copy vault password handler: reveals if masked, then copies to clipboard
+    async function copyVaultPassword(credId, inputId, tooltipId) {
+        const passwordInput = document.getElementById(inputId);
+        let pwdValue = passwordInput.value;
+        
+        // If password is not loaded/revealed locally yet, fetch decrypt from backend
+        if (pwdValue === '********' || !pwdValue) {
+            try {
+                const response = await fetch(`/dashboard/credentials/${credId}/reveal`);
+                const result = await response.json();
+                
+                if (response.ok && result.password) {
+                    pwdValue = result.password;
+                    passwordInput.value = pwdValue; // cache locally
+                } else {
+                    alert('Error: Failed to fetch password decryption.');
+                    return;
+                }
+            } catch (err) {
+                console.error('Error fetching decrypted password: ', err);
+                alert('Decryption service connection failed.');
+                return;
+            }
+        }
+        
+        // Copy to clipboard
+        copyToClipboard(pwdValue, tooltipId);
+    }
+
+    // Opens edit modal and binds properties to input fields
+    function openEditModal(credId, title, url, username) {
+        const modal = document.getElementById('edit-credential-modal');
+        const form = document.getElementById('edit-form');
+        
+        // Dynamically adjust submission URL
+        form.action = `/dashboard/credentials/${credId}/edit`;
+        
+        // Pre-fill modal fields
+        document.getElementById('edit-title').value = title;
+        document.getElementById('edit-url').value = url;
+        document.getElementById('edit-username').value = username;
+        document.getElementById('edit-pwd-field').value = ''; // clear password input field for safety
+        
+        openModal('edit-credential-modal');
+    }
+</script>
+{% endblock %}

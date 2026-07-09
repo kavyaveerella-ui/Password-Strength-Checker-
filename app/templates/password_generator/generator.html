@@ -1,0 +1,131 @@
+{% extends "base.html" %}
+
+{% block title %}Password Generator{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h2 class="card-title">🔑 Cryptographic Password Generator</h2>
+    <p style="color: var(--text-secondary); margin-bottom: 2.2rem;">Generate highly secure, random passwords or readable passphrases on your local machine using secure random selection.</p>
+    
+    <div class="generator-layout">
+        <!-- Display and configuration -->
+        <div>
+            <!-- Display Container -->
+            <div class="generator-display-container">
+                <span class="generated-password-text" id="password-display">Generating...</span>
+                <span class="tooltip" id="copy-tooltip">Copied!</span>
+                <div class="generator-actions">
+                    <button type="button" class="action-icon-btn" id="copy-btn" title="Copy to Clipboard">
+                        <span>📋</span>
+                    </button>
+                    <button type="button" class="action-icon-btn" id="regenerate-btn" title="Generate New">
+                        <span>🔄</span>
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Slider -->
+            <div class="slider-container">
+                <div class="slider-header">
+                    <span class="form-label" style="margin: 0;">Length / Word Count</span>
+                    <span class="slider-value" id="length-val">16</span>
+                </div>
+                <input type="range" min="8" max="64" value="16" class="range-slider" id="length-slider">
+            </div>
+            
+            <!-- Mode Selector -->
+            <div style="margin-bottom: 2rem;">
+                <span class="form-label">Generator Mode</span>
+                <div style="display: flex; gap: 1.5rem; margin-top: 0.5rem;">
+                    <label class="checkbox-container">
+                        <input type="radio" name="gen-mode" value="random" checked id="mode-random">
+                        <span class="checkmark" style="border-radius: 50%;">✓</span>
+                        Random Characters
+                    </label>
+                    <label class="checkbox-container">
+                        <input type="radio" name="gen-mode" value="passphrase" id="mode-passphrase">
+                        <span class="checkmark" style="border-radius: 50%;">✓</span>
+                        Readable Passphrase
+                    </label>
+                </div>
+            </div>
+            
+            <!-- Character Options (visible in random mode) -->
+            <div id="char-options-container">
+                <span class="form-label">Character Options</span>
+                <div class="checkbox-grid" style="margin-top: 0.5rem;">
+                    <label class="checkbox-container">
+                        <input type="checkbox" id="opt-uppercase" checked>
+                        <span class="checkmark">✓</span>
+                        Uppercase (A-Z)
+                    </label>
+                    <label class="checkbox-container">
+                        <input type="checkbox" id="opt-lowercase" checked>
+                        <span class="checkmark">✓</span>
+                        Lowercase (a-z)
+                    </label>
+                    <label class="checkbox-container">
+                        <input type="checkbox" id="opt-numbers" checked>
+                        <span class="checkmark">✓</span>
+                        Digits (0-9)
+                    </label>
+                    <label class="checkbox-container">
+                        <input type="checkbox" id="opt-symbols" checked>
+                        <span class="checkmark">✓</span>
+                        Symbols (!, @, #, etc.)
+                    </label>
+                </div>
+            </div>
+            
+            <!-- Passphrase Options (visible in passphrase mode) -->
+            <div id="passphrase-options-container" style="display: none;">
+                <span class="form-label">Passphrase Options</span>
+                <div class="checkbox-grid" style="margin-top: 0.5rem;">
+                    <label class="checkbox-container">
+                        <input type="checkbox" id="opt-capitalize" checked>
+                        <span class="checkmark">✓</span>
+                        Capitalize Words
+                    </label>
+                    <label class="checkbox-container">
+                        <input type="checkbox" id="opt-add-number" checked>
+                        <span class="checkmark">✓</span>
+                        Append a Number
+                    </label>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Live Strength Audits for Generated Password -->
+        <div>
+            <div class="stat-card" style="text-align: left; height: 100%;">
+                <h3 style="font-size: 1.1rem; margin-bottom: 1rem;">Generated Password Security</h3>
+                
+                <div class="strength-meter-container" style="margin-top: 0;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+                        <span class="strength-text" id="gen-strength-label">Strong</span>
+                        <span class="strength-text" id="gen-strength-percentage">75%</span>
+                    </div>
+                    <div class="strength-meter-bg">
+                        <div class="strength-meter-fill" id="gen-strength-bar"></div>
+                    </div>
+                </div>
+                
+                <div style="margin-top: 1.5rem; display: flex; flex-direction: column; gap: 1.25rem;">
+                    <div>
+                        <span class="stat-label" style="font-size: 0.75rem;">Calculated Entropy</span>
+                        <div id="gen-entropy" style="font-family: 'JetBrains Mono', monospace; font-size: 1.25rem; font-weight: bold; margin-top: 0.25rem; color: var(--accent-teal);">0.00 bits</div>
+                    </div>
+                    <div>
+                        <span class="stat-label" style="font-size: 0.75rem;">Estimated Crack Time</span>
+                        <div id="gen-crack-time" style="font-size: 1.1rem; font-weight: bold; color: var(--accent-blue); margin-top: 0.25rem;">Instant</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/generator.js') }}"></script>
+{% endblock %}

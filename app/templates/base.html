@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SecurePass - {% block title %}{{ title }}{% endblock %}</title>
+    <!-- Stylesheet -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <!-- Navbar Header -->
+    <header>
+        <div class="navbar">
+            <a href="{{ url_for('general.index') }}" class="brand">
+                <span class="brand-icon">🛡️</span> SecurePass
+            </a>
+            <nav>
+                <ul class="nav-links">
+                    <li class="{% if request.blueprint == 'general' %}active{% endif %}">
+                        <a href="{{ url_for('general.index') }}">Home</a>
+                    </li>
+                    <li class="{% if request.blueprint == 'password_checker' %}active{% endif %}">
+                        <a href="{{ url_for('password_checker.index') }}">Strength Checker</a>
+                    </li>
+                    <li class="{% if request.blueprint == 'password_generator' %}active{% endif %}">
+                        <a href="{{ url_for('password_generator.index') }}">Generator</a>
+                    </li>
+                    {% if current_user.is_authenticated %}
+                        <li class="{% if request.blueprint == 'dashboard' %}active{% endif %}">
+                            <a href="{{ url_for('dashboard.index') }}">Vault</a>
+                        </li>
+                        <li>
+                            <a href="{{ url_for('auth.logout') }}" class="btn btn-secondary btn-nav-action">Logout</a>
+                        </li>
+                    {% else %}
+                        <li>
+                            <a href="{{ url_for('auth.login') }}">Login</a>
+                        </li>
+                        <li>
+                            <a href="{{ url_for('auth.register') }}" class="btn btn-primary btn-nav-action">Register</a>
+                        </li>
+                    {% endif %}
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Flash notifications container -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            <div class="flash-container">
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }}">
+                        <span>{{ message }}</span>
+                        <button class="alert-close">&times;</button>
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+    {% endwith %}
+
+    <!-- Core Content Block -->
+    <main>
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Footer -->
+    <footer>
+        <p>&copy; 2026 SecurePass. Built with maximum security & privacy in mind.</p>
+    </footer>
+
+    <!-- Main JS Scripts -->
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+    {% block scripts %}{% endblock %}
+</body>
+</html>

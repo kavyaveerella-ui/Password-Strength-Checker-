@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+
+{% block title %}Protect Your Identity{% endblock %}
+
+{% block content %}
+<div class="hero">
+    <h1>Secure Your Digital Footprint</h1>
+    <p>SecurePass is an all-in-one suite designed to audit password safety, generate cryptographically random keys, and store your credentials in an encrypted master-password-secured vault.</p>
+    <div class="hero-actions">
+        <a href="{{ url_for('password_checker.index') }}" class="btn btn-primary">Audit Password Strength</a>
+        <a href="{{ url_for('password_generator.index') }}" class="btn btn-secondary">Generate Secure Keys</a>
+    </div>
+</div>
+
+<div class="stats-grid" style="margin-top: 3rem;">
+    <div class="stat-card">
+        <div style="font-size: 2.5rem; margin-bottom: 0.5rem;">🔒</div>
+        <h3 style="margin-bottom: 0.5rem;">Secure Vault</h3>
+        <p style="color: var(--text-secondary); font-size: 0.9rem;">Store your service passwords securely. Everything is encrypted on the server before database storage using industrial-grade AES-128 Fernet cryptography.</p>
+    </div>
+    <div class="stat-card">
+        <div style="font-size: 2.5rem; margin-bottom: 0.5rem;">📊</div>
+        <h3 style="margin-bottom: 0.5rem;">Heuristic Audits</h3>
+        <p style="color: var(--text-secondary); font-size: 0.9rem;">Verify complexity instantly using entropy calculations, character variety checking, and dictionary pattern matching as you type.</p>
+    </div>
+    <div class="stat-card">
+        <div style="font-size: 2.5rem; margin-bottom: 0.5rem;">🚨</div>
+        <h3 style="margin-bottom: 0.5rem;">Breach Alerts</h3>
+        <p style="color: var(--text-secondary); font-size: 0.9rem;">Verify passwords against known databases using HaveIBeenPwned's API with anonymous prefix query matching (k-Anonymity).</p>
+    </div>
+</div>
+{% endblock %}

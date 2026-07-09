@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+
+{% block title %}Password Strength Checker{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h2 class="card-title">🔍 Real-time Password Audit</h2>
+    <p style="color: var(--text-secondary); margin-bottom: 2.2rem;">Analyze your password's entropy, structural security, and cross-reference it against billions of compromised passwords in known breaches.</p>
+    
+    <div class="checker-layout">
+        <!-- Input section -->
+        <div>
+            <div class="form-group">
+                <label for="password-input" class="form-label">Password to Check</label>
+                <div class="input-container">
+                    <input type="password" id="password-input" class="form-input" placeholder="Type a password..." autocomplete="off">
+                    <button type="button" class="input-icon-btn toggle-password-btn" data-target="password-input" title="Toggle visibility">
+                        <span>👁️</span>
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Dynamic Strength Bar -->
+            <div class="strength-meter-container">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+                    <span class="strength-text" id="strength-label" style="color: var(--text-muted);">Enter a password</span>
+                    <span class="strength-text" id="strength-percentage" style="color: var(--text-muted);">0%</span>
+                </div>
+                <div class="strength-meter-bg">
+                    <div class="strength-meter-fill" id="strength-bar"></div>
+                </div>
+            </div>
+            
+            <!-- Compromised Status Box -->
+            <div id="pwned-status-container"></div>
+            
+            <!-- Recommendations Box -->
+            <div class="suggestion-box" id="suggestion-box" style="display: none;">
+                <h4 style="margin-bottom: 0.75rem; color: var(--text-primary); font-size: 0.95rem;">Security Suggestions</h4>
+                <ul id="suggestion-list"></ul>
+            </div>
+        </div>
+        
+        <!-- Metrics and Details section -->
+        <div>
+            <div class="stat-card" style="margin-bottom: 1.5rem; text-align: left;">
+                <div class="stat-label">Entropy Score</div>
+                <div class="stat-number" id="entropy-value" style="font-size: 2.2rem; margin: 0.5rem 0;">0.00 <span style="font-size: 1rem; font-weight: normal; color: var(--text-muted);">bits</span></div>
+                <p style="font-size: 0.82rem; color: var(--text-muted); line-height: 1.4;">Entropy measures password randomness. > 60 bits is strong; > 80 bits is exceptionally secure.</p>
+            </div>
+            
+            <div class="stat-card" style="margin-bottom: 1.5rem; text-align: left;">
+                <div class="stat-label">Estimated Crack Time</div>
+                <div class="stat-number" id="crack-time-value" style="font-size: 1.6rem; margin: 0.5rem 0; color: var(--accent-blue);">Instant</div>
+                <p style="font-size: 0.82rem; color: var(--text-muted); line-height: 1.4;">Time required to guess this password using dedicated brute force clusters (10 billion guesses/sec).</p>
+            </div>
+            
+            <div class="stat-card" style="text-align: left; padding: 1.5rem;">
+                <h3 style="font-size: 1.1rem; margin-bottom: 1rem;">Security Checklist</h3>
+                <ul class="criteria-list">
+                    <li class="criteria-item" id="crit-length">
+                        <span class="criteria-icon">✓</span> At least 8 characters
+                    </li>
+                    <li class="criteria-item" id="crit-lower">
+                        <span class="criteria-icon">✓</span> Lowercase letters (a-z)
+                    </li>
+                    <li class="criteria-item" id="crit-upper">
+                        <span class="criteria-icon">✓</span> Uppercase letters (A-Z)
+                    </li>
+                    <li class="criteria-item" id="crit-number">
+                        <span class="criteria-icon">✓</span> Numeric digits (0-9)
+                    </li>
+                    <li class="criteria-item" id="crit-symbol">
+                        <span class="criteria-icon">✓</span> Special characters (!, @, #, etc.)
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/checker.js') }}"></script>
+{% endblock %}
